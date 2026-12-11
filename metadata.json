@@ -1,0 +1,6 @@
+{
+  "name": "FR Wallet Cloud",
+  "description": "Ultra-modern desktop-grade FR Wallet Cloud PWA synchronized two-way with Android APK for France (EUR) and Bangladesh (BDT) personal wealth, Excel-mode sheets, and Gemini AI Live Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

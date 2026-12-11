@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "IncomeRecord": {
+      "title": "IncomeRecord",
+      "description": "Synced income entry in France (EUR) or Bangladesh (BDT) compatible with FR Wallet Android APK.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 200 },
+        "source": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "amount": { "type": "number" },
+        "date": { "type": "string", "maxLength": 40 },
+        "recurring": { "type": "boolean" },
+        "status": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["amount"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Synced expense entry with France Paye/Partiel/Impaye status and category budget tracking.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 200 },
+        "vendor": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "amount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "maxLength": 40 },
+        "expenseType": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 40 },
+        "recurring": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["amount"]
+    },
+    "InvestmentRecord": {
+      "title": "InvestmentRecord",
+      "description": "Synced Bangladesh (BDT) or France (EUR) investment: DPS, Sanchaypatra, FDR, Mutual Funds, Shares.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "maxLength": 80 },
+        "institution": { "type": "string", "maxLength": 160 },
+        "region": { "type": "string", "enum": ["BD", "FR"] },
+        "currency": { "type": "string", "enum": ["BDT", "EUR", "USD"] },
+        "principal": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "annualRatePct": { "type": "number" },
+        "monthlyContribution": { "type": "number" },
+        "tinStatus": { "type": "string", "maxLength": 40 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "maturityDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["principal"]
+    },
+    "RemittanceRecord": {
+      "title": "RemittanceRecord",
+      "description": "Synced EUR to BDT remittance transfer with 2.5% Bangladesh government incentive tracking.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "channel": { "type": "string", "maxLength": 120 },
+        "sentEur": { "type": "number" },
+        "appliedRate": { "type": "number" },
+        "receivedBdt": { "type": "number" },
+        "incentiveBdt": { "type": "number" },
+        "date": { "type": "string", "maxLength": 40 },
+        "recipientBank": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["sentEur"]
+    },
+    "BankAccountRecord": {
+      "title": "BankAccountRecord",
+      "description": "Synced France or Bangladesh bank account balance and metadata.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "bankName": { "type": "string", "maxLength": 160 },
+        "accountName": { "type": "string", "maxLength": 160 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "balance": { "type": "number" },
+        "accountType": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["balance"]
+    },
+    "LoanRecord": {
+      "title": "LoanRecord",
+      "description": "Synced loan or EMI record.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 160 },
+        "lender": { "type": "string", "maxLength": 160 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "principal": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "interestRatePct": { "type": "number" },
+        "monthlyEmi": { "type": "number" },
+        "dueDay": { "type": "number" }
+      },
+      "required": ["principal"]
+    },
+    "GoalRecord": {
+      "title": "GoalRecord",
+      "description": "Synced savings goal or emergency fund target.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "deadline": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["targetAmount"]
+    },
+    "MonthlyBudgetRecord": {
+      "title": "MonthlyBudgetRecord",
+      "description": "Synced monthly category budget cap.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "string", "maxLength": 128 },
+        "monthTag": { "type": "string", "maxLength": 32 },
+        "category": { "type": "string", "maxLength": 100 },
+        "region": { "type": "string", "enum": ["FR", "BD"] },
+        "currency": { "type": "string", "enum": ["EUR", "BDT", "USD"] },
+        "limitAmount": { "type": "number" },
+        "rolloverAmount": { "type": "number" }
+      },
+      "required": ["limitAmount"]
+    },
+    "AppSettingsRecord": {
+      "title": "AppSettingsRecord",
+      "description": "Synced APK + PWA app settings, card ordering, hidden cards, exchange rates, and live AI studio theme state.",
+      "type": "object",
+      "properties": {
+        "eurToBdtRate": { "type": "number" },
+        "usdToBdtRate": { "type": "number" },
+        "language": { "type": "string", "maxLength": 16 }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}/incomes/{docId}": {
+      "schema": { "$ref": "#/entities/IncomeRecord" },
+      "description": "User income records synchronized with Android APK."
+    },
+    "/users/{userId}/expenses/{docId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "User expense records synchronized with Android APK."
+    },
+    "/users/{userId}/investments/{docId}": {
+      "schema": { "$ref": "#/entities/InvestmentRecord" },
+      "description": "User investment portfolio records synchronized with Android APK."
+    },
+    "/users/{userId}/remittances/{docId}": {
+      "schema": { "$ref": "#/entities/RemittanceRecord" },
+      "description": "User remittance records synchronized with Android APK."
+    },
+    "/users/{userId}/bank_accounts/{docId}": {
+      "schema": { "$ref": "#/entities/BankAccountRecord" },
+      "description": "User bank account records synchronized with Android APK."
+    },
+    "/users/{userId}/loans/{docId}": {
+      "schema": { "$ref": "#/entities/LoanRecord" },
+      "description": "User loan and EMI records synchronized with Android APK."
+    },
+    "/users/{userId}/goals/{docId}": {
+      "schema": { "$ref": "#/entities/GoalRecord" },
+      "description": "User savings goal records synchronized with Android APK."
+    },
+    "/users/{userId}/monthly_budgets/{docId}": {
+      "schema": { "$ref": "#/entities/MonthlyBudgetRecord" },
+      "description": "User monthly budget records synchronized with Android APK."
+    },
+    "/users/{userId}/app_settings/{docId}": {
+      "schema": { "$ref": "#/entities/AppSettingsRecord" },
+      "description": "User preferences, exchange rates, layout config, and AI live studio customizations."
+    }
+  }
+}

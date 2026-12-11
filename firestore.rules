@@ -1,0 +1,249 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\.\\-:]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isBoundedOptString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptNumber(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is number);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is bool);
+    }
+
+    function isOptBoundedList(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is list && data[field].size() <= maxLen);
+    }
+
+    function isValidBaseMeta(data) {
+      return data is map
+        && data.keys().size() <= 45
+        && isBoundedOptString(data, 'localId', 128)
+        && isBoundedOptString(data, 'monthTag', 32)
+        && isBoundedOptString(data, 'notes', 1500)
+        && isBoundedOptString(data, 'region', 16)
+        && isBoundedOptString(data, 'currency', 12);
+    }
+
+    function isValidIncome(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'title', 200)
+        && isBoundedOptString(data, 'source', 200)
+        && isBoundedOptString(data, 'category', 100)
+        && isBoundedOptString(data, 'date', 40)
+        && isBoundedOptString(data, 'status', 40)
+        && isOptNumber(data, 'amount')
+        && isOptBool(data, 'recurring');
+    }
+
+    function isValidExpense(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'title', 200)
+        && isBoundedOptString(data, 'vendor', 200)
+        && isBoundedOptString(data, 'category', 100)
+        && isBoundedOptString(data, 'paymentStatus', 40)
+        && isBoundedOptString(data, 'expenseType', 40)
+        && isBoundedOptString(data, 'date', 40)
+        && isOptNumber(data, 'amount')
+        && isOptNumber(data, 'paidAmount')
+        && isOptBool(data, 'recurring');
+    }
+
+    function isValidInvestment(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'name', 200)
+        && isBoundedOptString(data, 'type', 80)
+        && isBoundedOptString(data, 'institution', 160)
+        && isBoundedOptString(data, 'tinStatus', 40)
+        && isBoundedOptString(data, 'startDate', 40)
+        && isBoundedOptString(data, 'maturityDate', 40)
+        && isOptNumber(data, 'principal')
+        && isOptNumber(data, 'currentValue')
+        && isOptNumber(data, 'annualRatePct')
+        && isOptNumber(data, 'monthlyContribution');
+    }
+
+    function isValidRemittance(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'channel', 120)
+        && isBoundedOptString(data, 'recipientBank', 160)
+        && isBoundedOptString(data, 'date', 40)
+        && isOptNumber(data, 'sentEur')
+        && isOptNumber(data, 'appliedRate')
+        && isOptNumber(data, 'receivedBdt')
+        && isOptNumber(data, 'incentiveBdt');
+    }
+
+    function isValidBankAccount(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'bankName', 160)
+        && isBoundedOptString(data, 'accountName', 160)
+        && isBoundedOptString(data, 'accountType', 80)
+        && isOptNumber(data, 'balance');
+    }
+
+    function isValidLoan(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'title', 160)
+        && isBoundedOptString(data, 'lender', 160)
+        && isOptNumber(data, 'principal')
+        && isOptNumber(data, 'remainingBalance')
+        && isOptNumber(data, 'interestRatePct')
+        && isOptNumber(data, 'monthlyEmi')
+        && isOptNumber(data, 'dueDay');
+    }
+
+    function isValidGoal(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'title', 160)
+        && isBoundedOptString(data, 'category', 80)
+        && isBoundedOptString(data, 'deadline', 40)
+        && isOptNumber(data, 'targetAmount')
+        && isOptNumber(data, 'currentAmount');
+    }
+
+    function isValidMonthlyBudget(data) {
+      return isValidBaseMeta(data)
+        && isBoundedOptString(data, 'category', 100)
+        && isOptNumber(data, 'limitAmount')
+        && isOptNumber(data, 'rolloverAmount');
+    }
+
+    function isValidAppSettings(data) {
+      return data is map
+        && data.keys().size() <= 60
+        && isOptNumber(data, 'eurToBdtRate')
+        && isOptNumber(data, 'usdToBdtRate')
+        && isOptBoundedList(data, 'hiddenDashboardCardIds', 80)
+        && isOptBoundedList(data, 'franceCardOrder', 80)
+        && isOptBoundedList(data, 'bangladeshCardOrder', 80)
+        && isBoundedOptString(data, 'language', 16);
+    }
+
+    function isValidExtraDoc(data) {
+      return data is map && data.keys().size() <= 45;
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create, update: if isOwner(userId) && isValidId(userId) && incoming().keys().size() <= 30;
+      allow delete: if false;
+
+      match /incomes/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidIncome(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /expenses/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidExpense(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /investments/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidInvestment(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /remittances/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidRemittance(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /bank_accounts/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidBankAccount(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /loans/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidLoan(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /goals/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidGoal(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /monthly_budgets/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidMonthlyBudget(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /app_settings/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidAppSettings(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /custom_tables/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidExtraDoc(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /notes_vault/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidId(docId) && isValidExtraDoc(incoming());
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /audit_logs/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(docId) && isValidExtraDoc(incoming());
+        allow update, delete: if false;
+      }
+    }
+  }
+}
